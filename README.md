@@ -63,7 +63,7 @@ Simply delete the folder.
 | ❌ | K1SkillPointsIntModFix | |
 | ❌ | K1StrayBugFixes | TODO: Compare Switch &amp; PC logic for each of these fixes |
 | ⬜ | K1WidescreenPatch | |
-| ❌ | LevelUpLimit | |
+| ❌ | LevelUpLimit | I have a patch but it doesn't work |
 | ❌ | Map Texture Patch | |
 | ⬜ | ModOptions | |
 | ⬜ | MorePlaceablesIn2DA | |
