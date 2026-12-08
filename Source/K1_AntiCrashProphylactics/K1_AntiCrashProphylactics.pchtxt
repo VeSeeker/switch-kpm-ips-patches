@@ -1,0 +1,407 @@
+@nsobid-814D285CFA9F4AADC0E8BC151AE3B5EE25F60E5A000000000000000000000000
+
+@flag offset_shift 0x100
+
+@enabled
+
+// AntiCrashProphylactics for Star Wars: Knights of the Old Republic (Switch 1.0.4)
+// Port of the KOTOR 1 AntiCrashProphylactics patch.
+// Semantic source: kotor1-steam-aspyr-macos.hooks.toml from the PC
+// AntiCrashProphylactics.kpatch (SHA-256 C1FCB8D3...).
+//
+// Switch VAs are shown in comments; pchtxt offsets are VA - 0x7100000000.
+// The caves live in the zero-filled, executable gap between the end of the
+// NSO text segment (0x71005ACD30) and .rodata (0x71005AD000). Atmosphère
+// zeroes [text_end, ro_dst_offset), applies the exefs IPS patches, then maps
+// AlignUp(text_size, page) bytes as RX, so the gap is writable at patch time
+// and executable at run time.
+
+// ---------------------------------------------------------------------------
+// MDL INVALID NODE TYPE 0x0000 TOLERANCE (CRASH FIX)
+// ---------------------------------------------------------------------------
+
+// 0x710011df0c  AllocateMdlNode entry -> cave 0x71005acd30
+// PC hook 0x1001FF0BD (AllocateMdlNode). Switch FUN_710011DF0C.
+// Original:
+//  0011df0c  f5 0f 1d f8    str x21, [sp, #-48]!
+// Replacement:
+//  0011df0c  89 3b 12 14    b 0x71005acd30
+0011df0c 893b1214
+
+// Cave 0x71005acd30 (28 bytes)
+// 005acd30  a1 00 00 b4    cbz x1, 0x71005acd44
+005acd30 a10000b4
+// 005acd34  28 00 40 79    ldrh w8, [x1]
+005acd34 28004079
+// 005acd38  68 00 00 35    cbnz w8, 0x71005acd44
+005acd38 68000035
+// 005acd3c  28 00 80 52    mov w8, #1 // =0x1
+005acd3c 28008052
+// 005acd40  28 00 00 79    strh w8, [x1]
+005acd40 28000079
+// 005acd44  f5 0f 1d f8    str x21, [sp, #-48]!
+005acd44 f50f1df8
+// 005acd48  72 c4 ed 17    b 0x710011df10
+005acd48 72c4ed17
+
+// ---------------------------------------------------------------------------
+// MDL SELF-PARENTED ROOT CYCLE PREVENTION (HANG FIX)
+// ---------------------------------------------------------------------------
+
+// 0x710012fff0  SynchronizeNodes parent store -> cave 0x71005acd4c
+// PC hook 0x1001C081F (SynchronizeNodes). Switch FUN_710012FF98.
+// Original:
+//  0012fff0  60 0a 00 f9    str x0, [x19, #16]
+// Replacement:
+//  0012fff0  57 f3 11 14    b 0x71005acd4c
+0012fff0 57f31114
+
+// Cave 0x71005acd4c (20 bytes)
+// 005acd4c  1f 00 13 eb    cmp x0, x19
+005acd4c 1f0013eb
+// 005acd50  41 00 00 54    b.ne 0x71005acd58
+005acd50 41000054
+// 005acd54  e0 03 1f aa    mov x0, xzr
+005acd54 e0031faa
+// 005acd58  60 0a 00 f9    str x0, [x19, #16]
+005acd58 600a00f9
+// 005acd5c  a6 0c ee 17    b 0x710012fff4
+005acd5c a60cee17
+
+// ---------------------------------------------------------------------------
+// ROOT AABB NODE OFFSET VALIDATION IN ResetMdlNode (CRASH FIX)
+// ---------------------------------------------------------------------------
+
+// 0x710012f2b4  ResetMdlNode root AABB load -> cave 0x71005acd60
+// PC hook 0x1001BF24F (ResetMdlNode). Switch FUN_710012F278.
+// Original:
+//  0012f2b4  68 e2 41 b9    ldr w8, [x19, #480]
+// Replacement:
+//  0012f2b4  ab f6 11 14    b 0x71005acd60
+0012f2b4 abf61114
+
+// Cave 0x71005acd60 (24 bytes)
+// 005acd60  68 e2 41 b9    ldr w8, [x19, #480]
+005acd60 68e241b9
+// 005acd64  1f 01 00 71    cmp w8, #0
+005acd64 1f010071
+// 005acd68  6c 00 00 54    b.gt 0x71005acd74
+005acd68 6c000054
+// 005acd6c  7f f2 00 f9    str xzr, [x19, #480]
+005acd6c 7ff200f9
+// 005acd70  59 09 ee 17    b 0x710012f2d4
+005acd70 5909ee17
+// 005acd74  51 09 ee 17    b 0x710012f2b8
+005acd74 5109ee17
+
+// ---------------------------------------------------------------------------
+// AABB TREE INVALID LEAF CHILD OFFSET SANITIZATION (CRASH FIX)
+// ---------------------------------------------------------------------------
+
+// 0x710011ef60  CreateAABB left child load -> cave 0x71005acd78
+// PC hook 0x1001FF716 (PointerMap::CreateAABB). Switch FUN_710011EEA0.
+// Original:
+//  0011ef60  68 1a 80 b9    ldrsw x8, [x19, #24]
+// Replacement:
+//  0011ef60  86 37 12 14    b 0x71005acd78
+0011ef60 86371214
+
+// Cave 0x71005acd78 (28 bytes)
+// 005acd78  68 1a 80 b9    ldrsw x8, [x19, #24]
+005acd78 681a80b9
+// 005acd7c  08 fd a8 8a    bic x8, x8, x8, asr #63
+005acd7c 08fda88a
+// 005acd80  a8 0e 00 f9    str x8, [x21, #24]
+005acd80 a80e00f9
+// 005acd84  68 1e 80 b9    ldrsw x8, [x19, #28]
+005acd84 681e80b9
+// 005acd88  08 fd a8 8a    bic x8, x8, x8, asr #63
+005acd88 08fda88a
+// 005acd8c  a8 12 00 f9    str x8, [x21, #32]
+005acd8c a81200f9
+// 005acd90  78 c8 ed 17    b 0x710011ef70
+005acd90 78c8ed17
+
+// ---------------------------------------------------------------------------
+// ResetAABBTree LEFT/RIGHT NON-POSITIVE CHILD GUARDS (DEFENSE IN DEPTH)
+// ---------------------------------------------------------------------------
+
+// 0x710012fbec  ResetAABBTree left child load -> cave 0x71005acd94
+// PC hooks 0x1001BFFB8 (left) and 0x1001BFFDD (right). Switch FUN_710012FBCC.
+// Original:
+//  0012fbec  a8 0e 40 f9    ldr x8, [x21, #24]
+// Replacement:
+//  0012fbec  6a f4 11 14    b 0x71005acd94
+0012fbec 6af41114
+
+// Cave 0x71005acd94 (20 bytes)
+// 005acd94  a8 0e 40 f9    ldr x8, [x21, #24]
+005acd94 a80e40f9
+// 005acd98  1f 01 00 f1    cmp x8, #0
+005acd98 1f0100f1
+// 005acd9c  4c 00 00 54    b.gt 0x71005acda4
+005acd9c 4c000054
+// 005acda0  9b 0b ee 17    b 0x710012fc0c
+005acda0 9b0bee17
+// 005acda4  94 0b ee 17    b 0x710012fbf4
+005acda4 940bee17
+
+// 0x710012fc0c  ResetAABBTree right child load -> cave 0x71005acda8
+// PC hooks 0x1001BFFB8 (left) and 0x1001BFFDD (right). Switch FUN_710012FBCC.
+// Original:
+//  0012fc0c  a8 12 40 f9    ldr x8, [x21, #32]
+// Replacement:
+//  0012fc0c  67 f4 11 14    b 0x71005acda8
+0012fc0c 67f41114
+
+// Cave 0x71005acda8 (20 bytes)
+// 005acda8  a8 12 40 f9    ldr x8, [x21, #32]
+005acda8 a81240f9
+// 005acdac  1f 01 00 f1    cmp x8, #0
+005acdac 1f0100f1
+// 005acdb0  4c 00 00 54    b.gt 0x71005acdb8
+005acdb0 4c000054
+// 005acdb4  a0 0b ee 17    b 0x710012fc34
+005acdb4 a00bee17
+// 005acdb8  97 0b ee 17    b 0x710012fc14
+005acdb8 970bee17
+
+// 0x710012fc28  ResetAABBTree loop-tail left child load -> cave 0x71005acdbc
+// PC hooks 0x1001BFFB8 (left) and 0x1001BFFDD (right). Switch FUN_710012FBCC.
+// Original:
+//  0012fc28  a8 0e 40 f9    ldr x8, [x21, #24]
+// Replacement:
+//  0012fc28  65 f4 11 14    b 0x71005acdbc
+0012fc28 65f41114
+
+// Cave 0x71005acdbc (20 bytes)
+// 005acdbc  a8 0e 40 f9    ldr x8, [x21, #24]
+005acdbc a80e40f9
+// 005acdc0  1f 01 00 f1    cmp x8, #0
+005acdc0 1f0100f1
+// 005acdc4  4d 00 00 54    b.le 0x71005acdcc
+005acdc4 4d000054
+// 005acdc8  8b 0b ee 17    b 0x710012fbf4
+005acdc8 8b0bee17
+// 005acdcc  90 0b ee 17    b 0x710012fc0c
+005acdcc 900bee17
+
+// ---------------------------------------------------------------------------
+// NULL NODE GUARD IN ResetMdlNode (CRASH FIX)
+// ---------------------------------------------------------------------------
+
+// 0x710012f278  ResetMdlNode entry -> cave 0x71005acdd0
+// PC hook 0x1001BF162 (ResetMdlNode entry). Switch FUN_710012F278.
+// Original:
+//  0012f278  fc 6f ba a9    stp x28, x27, [sp, #-96]!
+// Replacement:
+//  0012f278  d6 f6 11 14    b 0x71005acdd0
+0012f278 d6f61114
+
+// Cave 0x71005acdd0 (16 bytes)
+// 005acdd0  60 00 00 b4    cbz x0, 0x71005acddc
+005acdd0 600000b4
+// 005acdd4  fc 6f ba a9    stp x28, x27, [sp, #-96]!
+005acdd4 fc6fbaa9
+// 005acdd8  29 09 ee 17    b 0x710012f27c
+005acdd8 2909ee17
+// 005acddc  c0 03 5f d6    ret
+005acddc c0035fd6
+
+// ---------------------------------------------------------------------------
+// NULL NODE GUARD IN AABB::Traverse / IntersectRay (CRASH FIX)
+// ---------------------------------------------------------------------------
+
+// 0x7100128b60  AABB::Traverse entry -> cave 0x71005acde0
+// PC hook 0x1001DAFFB (AABB::Traverse / IntersectRay). Switch FUN_7100128B60.
+// Original:
+//  00128b60  ff 03 02 d1    sub sp, sp, #128
+// Replacement:
+//  00128b60  a0 10 12 14    b 0x71005acde0
+00128b60 a0101214
+
+// Cave 0x71005acde0 (20 bytes)
+// 005acde0  60 00 00 b4    cbz x0, 0x71005acdec
+005acde0 600000b4
+// 005acde4  ff 03 02 d1    sub sp, sp, #128
+005acde4 ff0302d1
+// 005acde8  5f ef ed 17    b 0x7100128b64
+005acde8 5fefed17
+// 005acdec  00 00 80 52    mov w0, #0 // =0x0
+005acdec 00008052
+// 005acdf0  c0 03 5f d6    ret
+005acdf0 c0035fd6
+
+// ---------------------------------------------------------------------------
+// NULL ACTION QUEUE GUARD IN CSWSObject::AddActionToQueue (CRASH FIX)
+// ---------------------------------------------------------------------------
+
+// 0x710045a118  AddActionToQueue generic entry -> cave 0x71005acdf4
+// PC hook 0x1003948EC. Switch generic FUN_710045A118.
+// Original:
+//  0045a118  fb 0f 1a f8    str x27, [sp, #-96]!
+// Replacement:
+//  0045a118  37 4b 05 14    b 0x71005acdf4
+0045a118 374b0514
+
+// Cave 0x71005acdf4 (24 bytes)
+// 005acdf4  a0 00 00 b4    cbz x0, 0x71005ace08
+005acdf4 a00000b4
+// 005acdf8  08 a4 40 f9    ldr x8, [x0, #328]
+005acdf8 08a440f9
+// 005acdfc  68 00 00 b4    cbz x8, 0x71005ace08
+005acdfc 680000b4
+// 005ace00  fb 0f 1a f8    str x27, [sp, #-96]!
+005ace00 fb0f1af8
+// 005ace04  c6 b4 fa 17    b 0x710045a11c
+005ace04 c6b4fa17
+// 005ace08  c0 03 5f d6    ret
+005ace08 c0035fd6
+
+// 0x71004609a0  AddAction inline 1 body -> cave 0x71005ace0c
+// Inlined AddAction in FUN_7100460990 (action type 0x14).
+// Original:
+//  004609a0  08 30 41 b9    ldr w8, [x0, #304]
+// Replacement:
+//  004609a0  1b 31 05 14    b 0x71005ace0c
+004609a0 1b310514
+
+// Cave 0x71005ace0c (24 bytes)
+// 005ace0c  a0 00 00 b4    cbz x0, 0x71005ace20
+005ace0c a00000b4
+// 005ace10  08 30 41 b9    ldr w8, [x0, #304]
+005ace10 083041b9
+// 005ace14  09 a4 40 f9    ldr x9, [x0, #328]
+005ace14 09a440f9
+// 005ace18  49 00 00 b4    cbz x9, 0x71005ace20
+005ace18 490000b4
+// 005ace1c  e2 ce fa 17    b 0x71004609a4
+005ace1c e2cefa17
+// 005ace20  24 cf fa 17    b 0x7100460ab0
+005ace20 24cffa17
+
+// 0x7100460ad4  AddAction inline 2 body -> cave 0x71005ace24
+// Inlined AddAction in FUN_7100460AC4 (action type 0x15).
+// Original:
+//  00460ad4  08 30 41 b9    ldr w8, [x0, #304]
+// Replacement:
+//  00460ad4  d4 30 05 14    b 0x71005ace24
+00460ad4 d4300514
+
+// Cave 0x71005ace24 (24 bytes)
+// 005ace24  a0 00 00 b4    cbz x0, 0x71005ace38
+005ace24 a00000b4
+// 005ace28  08 30 41 b9    ldr w8, [x0, #304]
+005ace28 083041b9
+// 005ace2c  09 a4 40 f9    ldr x9, [x0, #328]
+005ace2c 09a440f9
+// 005ace30  49 00 00 b4    cbz x9, 0x71005ace38
+005ace30 490000b4
+// 005ace34  29 cf fa 17    b 0x7100460ad8
+005ace34 29cffa17
+// 005ace38  6b cf fa 17    b 0x7100460be4
+005ace38 6bcffa17
+
+// 0x7100460c4c  AddAction inline 3 body -> cave 0x71005ace3c
+// Inlined AddAction in FUN_7100460BF8 (action type 0x26).
+// Original:
+//  00460c4c  68 32 41 b9    ldr w8, [x19, #304]
+// Replacement:
+//  00460c4c  7c 30 05 14    b 0x71005ace3c
+00460c4c 7c300514
+
+// Cave 0x71005ace3c (20 bytes)
+// 005ace3c  68 32 41 b9    ldr w8, [x19, #304]
+005ace3c 683241b9
+// 005ace40  69 a6 40 f9    ldr x9, [x19, #328]
+005ace40 69a640f9
+// 005ace44  49 00 00 b4    cbz x9, 0x71005ace4c
+005ace44 490000b4
+// 005ace48  82 cf fa 17    b 0x7100460c50
+005ace48 82cffa17
+// 005ace4c  be cf fa 17    b 0x7100460d44
+005ace4c becffa17
+
+// 0x7100460da4  AddAction inline 4 body -> cave 0x71005ace50
+// Inlined AddAction in FUN_7100460D5C (action type 0x27).
+// Original:
+//  00460da4  68 32 41 b9    ldr w8, [x19, #304]
+// Replacement:
+//  00460da4  2b 30 05 14    b 0x71005ace50
+00460da4 2b300514
+
+// Cave 0x71005ace50 (20 bytes)
+// 005ace50  68 32 41 b9    ldr w8, [x19, #304]
+005ace50 683241b9
+// 005ace54  69 a6 40 f9    ldr x9, [x19, #328]
+005ace54 69a640f9
+// 005ace58  49 00 00 b4    cbz x9, 0x71005ace60
+005ace58 490000b4
+// 005ace5c  d3 cf fa 17    b 0x7100460da8
+005ace5c d3cffa17
+// 005ace60  06 d0 fa 17    b 0x7100460e78
+005ace60 06d0fa17
+
+// ---------------------------------------------------------------------------
+// UNMAPPED CONTROLLER VTABLE CORRUPTION GUARD IN ApplyController (CRASH FIX)
+// ---------------------------------------------------------------------------
+
+// 0x710014dc98  ApplyController join 1 -> cave 0x71005ace64
+// PC hooks 0x1001ADBA1, 0x1001ADC1C, 0x1001ADCCF. Switch FUN_710014DBFC.
+// Original:
+//  0014dc98  b5 c2 20 8b    add x21, x21, w0, sxtw
+// Replacement:
+//  0014dc98  73 7c 11 14    b 0x71005ace64
+0014dc98 737c1114
+
+// Cave 0x71005ace64 (20 bytes)
+// 005ace64  1f 00 00 71    cmp w0, #0
+005ace64 1f000071
+// 005ace68  6d 00 00 54    b.le 0x71005ace74
+005ace68 6d000054
+// 005ace6c  b5 c2 20 8b    add x21, x21, w0, sxtw
+005ace6c b5c2208b
+// 005ace70  8b 83 ee 17    b 0x710014dc9c
+005ace70 8b83ee17
+// 005ace74  1f 84 ee 17    b 0x710014def0
+005ace74 1f84ee17
+
+// 0x710014dd30  ApplyController join 2 -> cave 0x71005ace78
+// PC hooks 0x1001ADBA1, 0x1001ADC1C, 0x1001ADCCF. Switch FUN_710014DBFC.
+// Original:
+//  0014dd30  17 7c 40 93    sxtw x23, w0
+// Replacement:
+//  0014dd30  52 7c 11 14    b 0x71005ace78
+0014dd30 527c1114
+
+// Cave 0x71005ace78 (20 bytes)
+// 005ace78  1f 00 00 71    cmp w0, #0
+005ace78 1f000071
+// 005ace7c  6d 00 00 54    b.le 0x71005ace88
+005ace7c 6d000054
+// 005ace80  17 7c 40 93    sxtw x23, w0
+005ace80 177c4093
+// 005ace84  ac 83 ee 17    b 0x710014dd34
+005ace84 ac83ee17
+// 005ace88  1a 84 ee 17    b 0x710014def0
+005ace88 1a84ee17
+
+// 0x710014ddc8  ApplyController join 3 -> cave 0x71005ace8c
+// PC hooks 0x1001ADBA1, 0x1001ADC1C, 0x1001ADCCF. Switch FUN_710014DBFC.
+// Original:
+//  0014ddc8  b6 c2 20 8b    add x22, x21, w0, sxtw
+// Replacement:
+//  0014ddc8  31 7c 11 14    b 0x71005ace8c
+0014ddc8 317c1114
+
+// Cave 0x71005ace8c (20 bytes)
+// 005ace8c  1f 00 00 71    cmp w0, #0
+005ace8c 1f000071
+// 005ace90  6d 00 00 54    b.le 0x71005ace9c
+005ace90 6d000054
+// 005ace94  b6 c2 20 8b    add x22, x21, w0, sxtw
+005ace94 b6c2208b
+// 005ace98  8d 83 ee 17    b 0x710014dccc
+005ace98 8d83ee17
+// 005ace9c  15 84 ee 17    b 0x710014def0
+005ace9c 1584ee17

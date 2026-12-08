@@ -1,0 +1,136 @@
+@nsobid-814D285CFA9F4AADC0E8BC151AE3B5EE25F60E5A000000000000000000000000
+
+@flag offset_shift 0x100
+
+@enabled
+
+// Original x86 patch author: Salk
+
+// K1 Alternate Pazaak Turn Order
+
+// Target game: KOTOR 1 (Switch 1.0.4)
+
+// Port source: K1AlternatePazaakTurnOrder.kpatch (kotor1_gog_103,
+// SHA-256 9C10E0450A6EECA417E036E3CDE7474FED1F0A92AAB018446D156944DEA91435)
+
+// The PC patch hooks CSWGuiPazaakGame::DoGameSequence at 0x00680085,
+// replacing "mov edi,2" with a blob that:
+//   - tests whether both pazaak board first cards are -1 (fresh set),
+//   - if fresh: picks 7 when the stored previous starter is 2, picks 2 when
+//     it is 7, and otherwise calls rand() and picks 7 on odd, 2 on even,
+//   - if not fresh: keeps edi = 2 and leaves the stored starter unchanged,
+//   - stores the chosen starter for the next set.
+// The PC code's "or edx,edi" at 0x0068008A therefore ORs 2 or 7 into
+// player_turn.control.bit_flags.
+
+// On Switch the same state machine is FUN_71002fc1e8. The vanilla case-1
+// block at 0x71002fc6cc always sets state 2 (player starts):
+//   71002fc6cc  ldrb w8,[x19,#0xa78]
+//   71002fc6d0  orr  w8,w8,#0x2
+//   71002fc6d4  strb w8,[x19,#0xa78]
+//   ...
+//   71002fc71c  mov  x8,#2
+//   71002fc720  movk x8,#0xcccd,lsl #32
+//   71002fc724  movk x8,#0x3ecc,lsl #48
+//   71002fc72c  str  x8,[x20,#0x1468]
+// There is no fresh-set test or starter storage, so the port is required.
+
+// The detour replaces only the "mov x8,#2" at 0x71002fc71c. The cave
+// returns to 0x71002fc720, so the original movk sequence still builds the
+// state/timer pair and K1_PazaakK2Speed's patch at 0x71002fc724 coexists.
+
+// Cave at 0x71005acf14, in the zero-filled text/rodata gap immediately
+// after K1_MarkedEmptyContainers (last used byte 0x71005acf12). The cave is
+// 0x9c bytes and ends at 0x71005acfaf, before .rodata at 0x71005ad000.
+
+// Stored starter: tutorial-hint bits at this+0xB1A0 (x20+0x1470), the same
+// field as PC [esi+0x86dc]. Vanilla uses only 0x2, 0x4, 0x8, and 0x10
+// for the Pazaak help hints, so 0x20 and 0x40 are free:
+//   0x20 = previous starter was 2
+//   0x40 = previous starter was 7
+//   neither = no previous starter, so pick randomly
+// The screen constructor zeroes this field at 0x71002f8f6c, so the bits
+// reset per Pazaak session. This replaces PC hook 1 (0x00540fd0,
+// ExecuteCommandPlayPazaak), which clears the hook-2 state word.
+
+// PC field -> Switch field:
+//   player_turn.control.bit_flags  [esi+0x828] -> [x19+0xa78]
+//   npc_turn.control.bit_flags     [esi+0x968] -> [x19+0xc10]
+//   tutorial bitfield              [esi+0x86dc] -> [x20+0x1470]
+//   state/timer                    [esi+0x86d4]/[+0x86d8] -> [x20+0x1468]/[+0x146c]
+//   pazaak object                  [esi+0x86d0] -> [x20+0x1460]
+
+// ---------------------------------------------------------------------------
+
+// Detour at vanilla "mov x8,#2" (case 1, player stand == 0).
+
+// Original:
+//  002fc71c 48 00 80 d2    mov x8,#2
+
+// Replacement:
+002fc71c fec10a14       //  b 0x71005acf14
+
+// ---------------------------------------------------------------------------
+
+// Code cave at 0x71005acf14.
+
+// Fresh-set test: first player card [pazaak+0x30] and first enemy card
+// [pazaak+0xa0] must both be -1. ClearGameBoard (FUN_7100333edc) writes -1
+// to the whole board; a draw re-enters case 1 without clearing, so the test
+// fails and vanilla state 2 is kept.
+
+005acf14 89324af9       //  ldr x9,[x20,#0x1460]      ; pazaak
+005acf18 2a3140b9       //  ldr w10,[x9,#0x30]        ; player card 0
+005acf1c 5f050031       //  cmn w10,#1
+005acf20 21040054       //  b.ne 0x71005acfa4         ; not fresh
+005acf24 2aa140b9       //  ldr w10,[x9,#0xa0]        ; enemy card 0
+005acf28 5f050031       //  cmn w10,#1
+005acf2c c1030054       //  b.ne 0x71005acfa4         ; not fresh
+
+// Previous starter bits.
+005acf30 8a7254b9       //  ldr w10,[x20,#0x1470]
+005acf34 5f011b72       //  tst w10,#0x20             ; previous = 2?
+005acf38 21020054       //  b.ne 0x71005acf7c         ; -> choose 7
+005acf3c 5f011a72       //  tst w10,#0x40             ; previous = 7?
+005acf40 61010054       //  b.ne 0x71005acf6c         ; -> choose 2
+
+// Neither: rand()&1 ? 7 : 2, then remember the choice.
+005acf44 3762ec97       //  bl 0x71000c5820           ; _rand
+005acf48 8a7254b9       //  ldr w10,[x20,#0x1470]     ; reload flags after call
+005acf4c 1f000072       //  tst w0,#1
+005acf50 80000054       //  b.eq 0x71005acf60         ; even -> 2
+005acf54 4a011a32       //  orr w10,w10,#0x40         ; remember 7
+005acf58 e8008052       //  mov w8,#7
+005acf5c 0b000014       //  b 0x71005acf88
+005acf60 4a011b32       //  orr w10,w10,#0x20         ; remember 2
+005acf64 48008052       //  mov w8,#2
+005acf68 08000014       //  b 0x71005acf88
+
+// Previous 7 -> choose 2, remember 2.
+005acf6c 4a751912       //  and w10,w10,#0xffffff9f
+005acf70 4a011b32       //  orr w10,w10,#0x20
+005acf74 48008052       //  mov w8,#2
+005acf78 04000014       //  b 0x71005acf88
+
+// Previous 2 -> choose 7, remember 7.
+005acf7c 4a751912       //  and w10,w10,#0xffffff9f
+005acf80 4a011a32       //  orr w10,w10,#0x40
+005acf84 e8008052       //  mov w8,#7
+005acf88 8a7214b9       //  str w10,[x20,#0x1470]
+
+// The PC code ORs the chosen state into player_turn.control.bit_flags.
+// x19 no longer holds this (clobbered at 0x71002fc6f0), so recompute
+// this = x20 - 0x9d30 and OR into [this+0xa78].
+005acf8c 09a69352       //  mov w9,#0x9d30
+005acf90 890209cb       //  sub x9,x20,x9
+005acf94 2be16939       //  ldrb w11,[x9,#0xa78]
+005acf98 6b01082a       //  orr w11,w11,w8
+005acf9c 2be12939       //  strb w11,[x9,#0xa78]
+005acfa0 02000014       //  b 0x71005acfa8
+
+// Not fresh (draw continuation): vanilla state 2, stored bits untouched.
+005acfa4 48008052       //  mov w8,#2
+005acfa8 087d40d3       //  uxtw x8,w8
+005acfac dd3df517       //  b 0x71002fc720
+
+// ---------------------------------------------------------------------------

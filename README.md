@@ -43,6 +43,7 @@ Simply delete the folder.
 | ⬜ | AdditionalConsoleCommands | You can access console commands on the Switch, however I don't see the need for implementing this patch as of now |
 | ⬜ | Alt Tab Patch |  |
 | ✅ | AnimatedTextureFix | Switch-specific patch. Fixes a bug where the highest quality mipmap of animated textures wouldn't actually be animated. [Example](https://youtu.be/CmlEmN5rivw) |
+| ❌ | AntiCrashProphylactics | Something in this patch is causing a crash (lol) |
 | ❌ | AppearanceBodyVariations | |
 | ⬜ | BorderlessFullscreen |  |
 | ⬜ | CubeMapFix | TODO: Check if Switch has this issue |
@@ -55,31 +56,34 @@ Simply delete the folder.
 | ❌ | GrassMemorySafety | TODO: Confirm Switch logic matches PC for this patch |
 | ❌ | GrassRenderFix | As far as I can tell, this bug doesn't exist on the Switch |
 | ⬜ | K1GUITests | |
-| ❌ | K1K2PartyTransitionRule | |
-| ❌ | K1MarkedEmptyContainers | |
-| ✅ | K1PazaakK2Speed | Need to test this |
+| ✅ | K1AlternatePazaakTurnOrder | |
+| ❌ | K1K2PartyTransitionRule |  |
+| ✅ | K1MarkedEmptyContainers |  |
+| ✅ | K1PazaakK2Speed |  |
 | ❌ | K1SecurityDemolitionsXP | |
 | ❌ | K1SecuritySpikes | |
+| ❌ | K1ShaderFixes | |
 | ❌ | K1SkillPointsIntModFix | |
 | ❌ | K1StrayBugFixes | TODO: Compare Switch &amp; PC logic for each of these fixes |
 | ⬜ | K1WidescreenPatch | |
-| ❌ | LevelUpLimit | I have a patch but it doesn't work |
+| ❌ | LevelUpLimit | I have a patch but its broken |
 | ❌ | Map Texture Patch | |
 | ⬜ | ModOptions | |
 | ⬜ | MorePlaceablesIn2DA | |
 | ⬜ | Movie Patch | |
+| ❌ | MP3PlaybackFix | |
 | ⬜ | PartyRosterLimit32K1 | |
 | ⬜ | PlanetsLimit | |
 | ⬜ | Post-Combat Movement Fix | |
 | ❌ | Referenced Model Stealth Fix | TODO: Figure out what this patch does |
-| ❌ | SaberThrowSFX | TODO: Confirm Switch logic matches PC for this patch |
+| ❌ | SaberThrowSFX | Requires ```sbr_throw.wav``` in override |
 | ❌ | SaveGameMemoryLeak | TODO: Confirm Switch logic matches PC for this patch |
 | ⬜ | ScriptExtender | |
 | ❌ | SemiTransparentLetterbox | |
 | ⬜ | ShaderDebug | |
 | ⬜ | ShipBuildFalse | |
 | ⬜ | Snake | |
-| ⬜ | SoftShadowsFix | TODO: Check if Switch has this problem |
+| ❌ | SoftShadowsFix | TODO: Check if Switch has this problem |
 | ✅ | StoreConfirmThreshold2500 | |
 | ❌ | StoreNoConfirmThreshold | |
 | ⬜ | TextureBucketSafety | |
@@ -90,6 +94,7 @@ Simply delete the folder.
 | ⬜ | 4GBPatch | The Switch has 4GB of unified memory, and the game already uses all of it that it can |
 | ⬜ | AdditionalConsoleCommands | You can access console commands on the Switch, however I don't see the need for implementing this patch as of now |
 | ✅ | AnimatedTextureFix | Switch-specific patch. Fixes a bug where the highest quality mipmap of animated textures wouldn't actually be animated. [Example](https://youtu.be/CmlEmN5rivw)|
+| ❌ | AntiCrashProphylactics | |
 | ❌ | AuroraAnimationBank | |
 | ⬜ | BorderlessFullscreen | |
 | ⬜ | DeSteamify | |
@@ -100,25 +105,27 @@ Simply delete the folder.
 | ⬜ | K2AntiSkipPatch | |
 | ✅ | K2AspyrColorCorrection | |
 | ⬜ | K2AspyrControllerFixes | |
-| ❌ | K2AspyrFogReflectionFix | Fog is already enabled on the Switch version TODO: Confirm if reflection logic matches PC and needs patch |
+| ⬜ | K2AspyrFogReflectionFix | |
 | ❌ | K2AspyrLoadingScreenLineFix | TODO: Confirm Switch logic matches PC for this patch |
 | ❌ | K2AspyrMapAspectFix | TODO: Confirm Switch logic matches PC for this patch |
 | ✅ | K2AspyrMusicFix | |
-| ⬜ | K2AspyrNormalMapsFix | |
+| ❌ | K2AspyrNormalMapsFix | TODO: Confirm Switch logic matches PC for this patch |
 | ❌ | K2AspyrSaberTextureFix | TODO: Confirm Switch logic matches PC for this patch |
 | ❌ | K2AspyrShaderFixes | |
 | ⬜ | K2AspyrVisibleConsole | |
 | ⬜ | K2AspyrWindowingFixes | |
 | ⬜ | K2ClassMenuClothes | |
+| ⬜ | K2EbonHawkAreaScriptFix | |
 | ✅ | K2FinesseMeleeFix | |
 | ✅ | K2GrassFogFix | |
 | ⬜ | K2MP3PlaybackFix | |
 | ✅ | Max Lights | TODO: Look into precompiled shader fixes along with this exefs patch |
 | ⬜ | Movie Patch | |
+| ❌ | MP3PlaybackFix | |
 | ⬜ | PartyRosterLimit32K2 | |
 | ⬜ | Post-Combat Movement Fix | |
 | ❌ | Referenced Model Stealth Fix | TODO: Confirm Switch logic matches PC for this patch |
-| ✅ | SaberThrowSFX | Requires ```sbr_throw.wav``` in override Need to confirm this is where it goes|
+| ✅ | SaberThrowSFX | Requires ```sbr_throw.wav``` in override |
 | ✅ | SemiTransparentLetterbox | |
 | ⬜ | ShaderDebug | |
 | ✅ | StoreConfirmThreshold2500 | |

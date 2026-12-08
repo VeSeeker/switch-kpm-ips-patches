@@ -1,0 +1,84 @@
+@nsobid-814D285CFA9F4AADC0E8BC151AE3B5EE25F60E5A000000000000000000000000
+
+@flag offset_shift 0x100
+
+@enabled
+
+// Original x86 patch author: Shae Condon (ShaeMyName)
+
+// K1 Marked Empty Containers
+
+// Target game: KOTOR 1 (Switch 1.0.4)
+
+// Port source: K1MarkedEmptyContainers.kpatch (kotor1_gog_103,
+// SHA-256 9C10E0450A6EECA417E036E3CDE7474FED1F0A92AAB018446D156944DEA91435)
+
+// Appends " (empty)" to the floating hover name of an empty
+// CSWSPlaceable container that has HasInventory set and an empty
+// CItemRepository. The PC patch hooks
+// CSWGuiTargetActionMenu::UpdateNameLabel immediately before
+// SetNameLabel; on Switch that function is inlined into
+// FUN_71002e1b08, so the detour replaces the inlined SetText call.
+
+// ---------------------------------------------------------------------------
+
+// FUN_71002e1b08 (VT candidate CSWGuiTargetActionMenu::SetFriend)
+// Inlined UpdateNameLabel tail. x21 = hovered client CSWCObject,
+// x22 = its server CSWSObject (CSWCObject::GetServerObject).
+// At the hook x0 = name label, x1 = temporary name CExoString.
+
+// Original:
+//  002e2050 40 7d 08 94    bl 0x7100501550 (SetText)
+
+// Replacement:
+002e2050 942b0b14       //  b 0x71005acea0
+
+// ---------------------------------------------------------------------------
+
+// Code cave at 0x71005acea0. This is the first free byte after
+// K1_AntiCrashProphylactics, whose last cave byte is at 0x71005ace9f.
+// The text/rodata gap runs through 0x71005acfff.
+
+// Checks the server object x22:
+//   [x22]       == 0x71007f2b30 (CSWSPlaceable vtable)
+//   [x22+0x490] != 0           (HasInventory)
+//   [x22+0x4f8] == NULL, or [[x22+0x4f8]+0x18] == 0
+//                              (empty CItemRepository item-ID array)
+// The PC GetItemCount loop counts non-NULL ItemListGetItem results, but
+// the Switch repository compacts its ID array on removal, so a zero
+// count is equivalent to "no items".
+// It then rewrites the name CExoString at [sp+0x10] with
+// CExoString::Format(name, "%s (empty)", name->c_string), calls the
+// original SetText with the saved x0/x1, and resumes at 0x71002e2054.
+
+005acea0 ff8300d1       //  sub sp, sp, #0x20
+005acea4 e00700a9       //  stp x0, x1, [sp]
+005acea8 960200b4       //  cbz x22, 0x71005acef8
+005aceac c80240f9       //  ldr x8, [x22]
+005aceb0 291200d0       //  adrp x9, 0x71007f2000
+005aceb4 29c12c91       //  add x9, x9, #0xb30 (0x71007f2b30)
+005aceb8 1f0109eb       //  cmp x8, x9
+005acebc e1010054       //  b.ne 0x71005acef8
+005acec0 c89244b9       //  ldr w8, [x22, #0x490]
+005acec4 a8010034       //  cbz w8, 0x71005acef8
+005acec8 c97e42f9       //  ldr x9, [x22, #0x4f8]
+005acecc 690000b4       //  cbz x9, 0x71005aced8
+005aced0 281940b9       //  ldr w8, [x9, #0x18]
+005aced4 28010035       //  cbnz w8, 0x71005acef8
+005aced8 e00740f9       //  ldr x0, [sp, #0x8]
+005acedc 020040f9       //  ldr x2, [x0]
+005acee0 c20000b4       //  cbz x2, 0x71005acef8
+005acee4 48004039       //  ldrb w8, [x2]
+005acee8 88000034       //  cbz w8, 0x71005acef8
+005aceec 01000090       //  adrp x1, 0x71005ac000
+005acef0 21203c91       //  add x1, x1, #0xf08 (0x71005acf08)
+005acef4 5a79f697       //  bl 0x710034b45c (CExoString::Format)
+005acef8 e00740a9       //  ldp x0, x1, [sp]
+005acefc ff830091       //  add sp, sp, #0x20
+005acf00 9451fd97       //  bl 0x7100501550 (SetText)
+005acf04 54d4f417       //  b 0x71002e2054
+005acf08 25732028       //  "%s ("
+005acf0c 656d7074       //  "empt"
+005acf10 792900         //  "y)\0"
+
+// ---------------------------------------------------------------------------
