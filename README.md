@@ -1,6 +1,8 @@
 # switch-kpm-ips-patches
 IPS patches for the Nintendo Switch version of Kotor 1 &amp; 2, adapted from LaneDibello's [Kotor-Patch-Manager](https://github.com/LaneDibello/Kotor-Patch-Manager) patches.
 
+If you're interested in installing mods for Kotor on the Switch, check out my guides [here](https://github.com/VeSeeker/kotor-switch-modding-tool)
+
 Many of the patches in KPM don't need to be ported to the Switch because the Switch version already fixes the problem, such as the 4GBPatch, or because the patch just isn't applicable to the Switch, such as ExpandedKeyboardControl. I'm also not porting things like Snake because, although it's funny, I don't think it's necessary to have.
 
 I also include Switch-specific fixes, for problems unique to the Switch versions of the games, such as the AnimatedTextureFix for both games.
@@ -27,6 +29,15 @@ So you will have to add the ```exefs``` folder.
 #### Uninstall
 Simply delete the folder.
 
+### Note
+Many of these patches utilize a code caves. An instruction in a function is changed to redirect to a spot in the zero-filled gap between the end of the NSO text segment and `.rodata`.
+
+This space is not infinite. In fact, it has turned out to be quite limited. In the interest of making as many patches as possible, if a patch fixes something that can also be fixed by editing game files, and it would take up a significant amount of the available space, I won't be making the patch.
+
+I've heard about ways to patch Switch executables with extra allocated memory at runtime, similar to the way the PC KPM patches work. I really want my version of the mod builds, as well as these patches, to be set it and forget it. I'm also so far down this path of making the IPS patches that I'm just going to stick with it unless something changes.
+
+I'll do my best to make Switch patches, and document the reasons why certain mods don't work on the Switch, so that hopefully the experience on this platform is comparable to the PC while having the benefit of being handheld.
+
 ## Patch Status
 
 #### Status key
@@ -36,14 +47,14 @@ Simply delete the folder.
 | ❌ | Planning to port |
 | ⬜ | Not planning to port |
 
-### Kotor 1
+### Kotor 1 - 5/26
 | Status | Patch Name | Notes |
 |:---:|:---|:---|
 | ⬜ | 4GBPatch | The Switch has 4GB of unified memory, and the game already uses all of it that it can |
 | ⬜ | AdditionalConsoleCommands | You can access console commands on the Switch, however I don't see the need for implementing this patch as of now |
 | ⬜ | Alt Tab Patch |  |
 | ✅ | AnimatedTextureFix | Switch-specific patch. Fixes a bug where the highest quality mipmap of animated textures wouldn't actually be animated. [Example](https://youtu.be/CmlEmN5rivw) |
-| ❌ | AntiCrashProphylactics | Something in this patch is causing a crash (lol) |
+| ⬜ | AntiCrashProphylactics | See [Note](#Note) for details |
 | ❌ | AppearanceBodyVariations | |
 | ⬜ | BorderlessFullscreen |  |
 | ⬜ | CubeMapFix | TODO: Check if Switch has this issue |
@@ -54,7 +65,7 @@ Simply delete the folder.
 | ❌ | FairPazaakTurnOrder | |
 | ⬜ | FrameLimiter | The Switch currently caps the framerate at 30fps. I'm planning on developing a 60fps patch, but I don't know if the Switch can actually achieve stable 60fps |
 | ❌ | GrassMemorySafety | TODO: Confirm Switch logic matches PC for this patch |
-| ❌ | GrassRenderFix | As far as I can tell, this bug doesn't exist on the Switch |
+| ⬜ | GrassRenderFix | As far as I can tell, this bug doesn't exist on the Switch |
 | ⬜ | K1GUITests | |
 | ✅ | K1AlternatePazaakTurnOrder | |
 | ❌ | K1K2PartyTransitionRule |  |
@@ -88,13 +99,13 @@ Simply delete the folder.
 | ❌ | StoreNoConfirmThreshold | |
 | ⬜ | TextureBucketSafety | |
 
-### Kotor 2
+### Kotor 2 - 12/20
 | Status | Patch Name | Notes |
 |:---:|:---|:---|
 | ⬜ | 4GBPatch | The Switch has 4GB of unified memory, and the game already uses all of it that it can |
 | ⬜ | AdditionalConsoleCommands | You can access console commands on the Switch, however I don't see the need for implementing this patch as of now |
 | ✅ | AnimatedTextureFix | Switch-specific patch. Fixes a bug where the highest quality mipmap of animated textures wouldn't actually be animated. [Example](https://youtu.be/CmlEmN5rivw)|
-| ❌ | AntiCrashProphylactics | |
+| ⬜ | AntiCrashProphylactics | See [Note](#Note) for details |
 | ❌ | AuroraAnimationBank | |
 | ⬜ | BorderlessFullscreen | |
 | ⬜ | DeSteamify | |
