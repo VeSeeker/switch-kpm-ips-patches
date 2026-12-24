@@ -1,0 +1,84 @@
+@nsobid-814D285CFA9F4AADC0E8BC151AE3B5EE25F60E5A000000000000000000000000
+
+@flag offset_shift 0x100
+
+@enabled
+
+// Original x86 patch author: Vriff
+
+// K1 Saber Throw Flight SFX
+
+// Target game: KOTOR 1 (Switch 1.0.4)
+
+// Port source: SaberThrowSFX.kpatch (kotor1_gog_103,
+// SHA-256 9C10E0450A6EECA417E036E3CDE7474FED1F0A92AAB018446D156944DEA91435)
+// Semantic source: kotor1.hooks.toml. The PC patch has one hook at 0x006A3222
+// inside CSWCVisualEffectOnObject::ApplyLightsaberThrow (0x006A30E0),
+// immediately after SetProjectileSpellId(49). It writes the 16-byte CResRef
+// "sbr_throw" (73 62 72 5f 74 68 72 6f 77 00 00 00 00 00 00 00) to the new
+// CSWCProjectile's flight-loop sound at +0x130..+0x13F, then replays the
+// displaced instructions at 0x006A3222:
+//   8B 47 04             mov eax,[edi+0x4]
+//   8D 8B 28 01 00 00    lea ecx,[ebx+0x128]
+// The PC +0x130 member corresponds to Switch +0x188, and PC +0x140
+// corresponds to Switch +0x198:
+//   - Switch CSWCProjectile constructor FUN_710026c198 constructs the two
+//     CResRef members at +0x188 and +0x198 (0x710026c1f0/0x710026c1f8), and
+//     initializes +0x238 to 0x7f000000 (0x710026c308), matching PC +0x1c4.
+//   - Switch SetProjectileSpellId FUN_7100270690 writes both +0x188 and
+//     +0x198 from spell+0x131 on the normal path (0x710027070c/0x7100270718),
+//     and for spell 11000 writes only +0x198 from "c_cow_dead"
+//     (0x71002706ec), mirroring PC +0x130/+0x140 and the 11000 special case.
+// The Switch ApplyLightsaberThrow FUN_710027c51c lacks the sbr_throw write.
+
+// Hook site: 0x710027c65c (FUN_710027c51c), the SetProjectileSpellId(49) call.
+// At the hook x21 = newly constructed projectile, x22/x24 are callee-saved
+// values consumed by the displaced instructions below.
+
+// Original:
+//  0027c65c 0d d0 ff 97    bl 0x7100270690 (SetProjectileSpellId)
+//  0027c660 c8 06 40 f9    ldr x8,[x22,#0x8]
+//  0027c664 00 03 06 91    add x0,x24,#0x180
+//  0027c668 a8 1e 01 f9    str x8,[x21,#0x238]
+
+// Replacement:
+0027c65c f9c10c14       //  b 0x71005ace40
+0027c660 1f2003d5       //  nop
+0027c664 1f2003d5       //  nop
+0027c668 1f2003d5       //  nop
+
+// ---------------------------------------------------------------------------
+
+// Code cave at 0x71005ace40, in the zero-filled gap between the end of the
+// NSO text segment (0x71005acd30) and .rodata (0x71005ad000). The
+// K1_SecurityDemolitionsXP port is retired, so its former range
+// 0x71005ace40-0x71005acffb is available; this cave occupies
+// 0x71005ace40-0x71005ace77 (0x38 bytes). K1_AlternatePazaakTurnOrder
+// occupies 0x71005acda4-0x71005ace3f, and K1_FairPazaakTurnOrder uses the
+// start of that range through 0x71005acdf7.
+
+// Cave behavior:
+//   - calls SetProjectileSpellId(49) exactly as the displaced original call
+//     did (w0=x21, w1=0x31),
+//   - stores the 16-byte CResRef "sbr_throw\0..." to [x21+0x188] via four
+//     32-bit stores,
+//   - replays the displaced original instructions (ldr x8,[x22,#8],
+//     add x0,x24,#0x180, str x8,[x21,#0x238]),
+//   - resumes at 0x710027c66c (bl 0x71003566d0).
+
+005ace40 140ef397       //  bl 0x7100270690
+005ace44 684e8c52       //  mov w8,#0x6273
+005ace48 48eeab72       //  movk w8,#0x5f72,lsl #16
+005ace4c a88a01b9       //  str w8,[x21,#0x188]   ; "sbr_"
+005ace50 880e8d52       //  mov w8,#0x6874
+005ace54 48eead72       //  movk w8,#0x6f72,lsl #16
+005ace58 a88e01b9       //  str w8,[x21,#0x18c]   ; "thro"
+005ace5c e80e8052       //  mov w8,#0x77
+005ace60 a89201b9       //  str w8,[x21,#0x190]   ; "w\0\0\0"
+005ace64 bf9601b9       //  str wzr,[x21,#0x194]  ; NUL padding
+005ace68 c80640f9       //  ldr x8,[x22,#0x8]     ; displaced instruction
+005ace6c 00030691       //  add x0,x24,#0x180     ; displaced instruction
+005ace70 a81e01f9       //  str x8,[x21,#0x238]   ; displaced instruction
+005ace74 fe3df317       //  b 0x710027c66c
+
+// ---------------------------------------------------------------------------

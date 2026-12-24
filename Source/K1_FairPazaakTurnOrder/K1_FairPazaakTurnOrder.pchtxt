@@ -1,0 +1,128 @@
+@nsobid-814D285CFA9F4AADC0E8BC151AE3B5EE25F60E5A000000000000000000000000
+
+@flag offset_shift 0x100
+
+@enabled
+
+// Original x86 patch author: Shae Condon (ShaeMyName)
+
+// K1 Fair Pazaak Turn Order
+
+// Target game: KOTOR 1 (Switch 1.0.4)
+
+// Port source: FairPazaakTurnOrder.kpatch (kotor1_gog_103,
+// SHA-256 9C10E0450A6EECA417E036E3CDE7474FED1F0A92AAB018446D156944DEA91435)
+// Semantic source: kotor1.hooks.toml. The PC patch has one hook at 0x00680085
+// in CSWGuiPazaakGame::DoGameSequence: it replaces "mov edi,2" with a blob
+// that chooses EDI = 7 (AI first) on a coin flip for the first turn of each
+// set, otherwise EDI = 2 (player first). It resumes at 0x0068008A where
+// "or edx,edi" ORs the chosen 2/7 into player_turn.control.bit_flags
+// [esi+0x828], and later stores EDI into turn state [esi+0x86d4].
+
+// PC hook logic:
+//   - load pazaak/deck object: eax = [esi+0x86D0]
+//   - if dword [eax+0x28] != -1 (player side-deck table not empty): vanilla
+//   - if dword [eax+0x98] != -1 (AI side-deck table not empty): vanilla
+//   - fresh set: call _rand() at 0x006FC447; test al,1
+//       odd  -> EDI = 7 (AI goes first)
+//       even -> EDI = 2 (player goes first)
+//   - not fresh (e.g. draw continuation): EDI = 2 (vanilla) with the random
+//     call skipped
+// There is no stored state and no reset hook: every fresh set is independently
+// coin-flipped. The original flags are preserved across the replacement with
+// pushfd/popfd, and ecx/edx across the rand() call.
+
+// On Switch the same state machine is FUN_71002fc1e8. Its state-1 handler
+// (entered from the 13-entry dispatch at 0x71002fc230) has the vanilla tail:
+//   71002fc6cc  ldrb w8,[x19,#0xa78]     ; player_turn.control.bit_flags
+//   71002fc6d0  orr  w8,w8,#2
+//   71002fc6d4  strb w8,[x19,#0xa78]
+//   ...
+//   71002fc71c  mov  x8,#2
+//   71002fc720  movk x8,#0xcccd,lsl #32
+//   71002fc724  movk x8,#0x3ecc,lsl #48  ; 0.4f timer
+//   71002fc728  mov  w0,wzr
+//   71002fc72c  str  x8,[x20,#0x1468]    ; state + timer
+//   71002fc730  b    0x71002fc930
+// It always sets state 2 (player starts); there is no fresh-set test or
+// random starter selection, so the port is required.
+
+// PC field -> Switch field:
+//   pazaak/deck object [esi+0x86d0]  -> [x20+0x1460] (same as [this+0xb190])
+//   player first card  [deck+0x28]   -> [deck+0x30]  (Switch deck shifted +8)
+//   enemy first card   [deck+0x98]   -> [deck+0xa0]  (same +8 shift)
+//   player flags       [esi+0x828]   -> [this+0xa78] byte
+//   turn state/timer   [esi+0x86d4/d8] -> [x20+0x1468/0x146c]
+// ClearGameBoard (FUN_7100333edc) fills the whole Switch board with -1:
+// cards start at deck+0x30 (player) and deck+0xa0 (enemy). The constructor
+// FUN_71002f8af0 (disassembled from the raw image) is not needed here because
+// this patch keeps no state between sets.
+
+// The detour replaces only "mov x8,#2" at 0x71002fc71c. The cave returns to
+// 0x71002fc720, so the original movk sequence still builds the state/timer
+// pair and K1_PazaakK2Speed's patch at 0x71002fc724 remains compatible.
+// x19 no longer holds "this" at the detour (it is clobbered at 0x71002fc6f0),
+// so the cave recomputes this = x20 - 0x9d30 before touching [this+0xa78].
+// The vanilla code already ORed 2 into [this+0xa78] at 0x71002fc6d0; the
+// cave ORs the chosen 2/7 afterwards, which reproduces PC's "or edx,edi".
+// The not-fresh path needs no further OR because bit 1 was already set there.
+
+// _rand counterpart: FUN_71000c5820 at 0x71000c5820, same MSVC LCG
+// (seed = seed * 0x343FD + 0x269EC3, return (seed >> 16) & 0x7FFF).
+
+// Cave at 0x71005acda4, in the zero-filled gap between the end of the NSO
+// text segment (0x71005acd30) and .rodata (0x71005ad000). This is the same
+// cave start used by K1_AlternatePazaakTurnOrder, which modifies the same PC
+// hook 0x00680085 and conflicts with this patch; the two are mutually
+// exclusive and therefore intentionally share the cave. This cave is 0x54
+// bytes (0x71005acda4-0x71005acdf7). K1_MarkedEmptyContainers ends at
+// 0x71005acda2 (byte 0x71005acda3 is padding); K1_SecurityDemolitionsXP
+// starts at 0x71005ace40.
+
+// ---------------------------------------------------------------------------
+
+// Detour at vanilla "mov x8,#2" (case 1, player not stood):
+// Original:
+//  002fc71c 48 00 80 d2    mov x8,#2
+// Replacement:
+002fc71c a2c10a14       //  b 0x71005acda4
+
+// ---------------------------------------------------------------------------
+
+// Code cave at 0x71005acda4.
+
+// Fresh-set test: player first card [deck+0x30] and enemy first card
+// [deck+0xa0] must both be -1. ClearGameBoard writes -1 to both tables;
+// a draw continuation re-enters case 1 without clearing them, so the test
+// fails and the vanilla state 2 is kept.
+
+005acda4 89324af9       //  ldr  x9,[x20,#0x1460]      ; pazaak object
+005acda8 2a3140b9       //  ldr  w10,[x9,#0x30]        ; player first card
+005acdac 5f050031       //  cmn  w10,#1               ; == -1 ?
+005acdb0 e1010054       //  b.ne 0x71005acdec         ; not fresh
+005acdb4 2aa140b9       //  ldr  w10,[x9,#0xa0]        ; enemy first card
+005acdb8 5f050031       //  cmn  w10,#1               ; == -1 ?
+005acdbc 81010054       //  b.ne 0x71005acdec         ; not fresh
+
+// Fresh set: coin flip via _rand. Odd -> AI (state 7), even -> player (2).
+005acdc0 9862ec97       //  bl   0x71000c5820         ; _rand
+005acdc4 1f000072       //  tst  w0,#1
+005acdc8 48008052       //  mov  w8,#2               ; even: player
+005acdcc 40000054       //  b.eq 0x71005acdd4         ; -> apply
+005acdd0 e8008052       //  mov  w8,#7               ; odd: AI
+
+// OR the chosen 2/7 into player_turn.control.bit_flags ([this+0xa78]).
+// x19 is not "this" here; recompute this = x20 - 0x9d30.
+005acdd4 09a69352       //  mov  w9,#0x9d30
+005acdd8 890209cb       //  sub  x9,x20,x9
+005acddc 2be16939       //  ldrb w11,[x9,#0xa78]
+005acde0 6b01082a       //  orr  w11,w11,w8
+005acde4 2be12939       //  strb w11,[x9,#0xa78]
+005acde8 02000014       //  b    0x71005acdf0         ; -> return
+
+// Not fresh: vanilla state 2; stored flags already have bit 1 set.
+005acdec 48008052       //  mov  w8,#2
+005acdf0 087d40d3       //  uxtw x8,w8
+005acdf4 4b3ef517       //  b    0x71002fc720         ; resume movk state/timer
+
+// ---------------------------------------------------------------------------

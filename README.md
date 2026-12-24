@@ -47,7 +47,7 @@ I'll do my best to make Switch patches, and document the reasons why certain mod
 | ❌ | Planning to port |
 | ⬜ | Not planning to port |
 
-### Kotor 1 - 5/26
+### Kotor 1 - 5/25
 | Status | Patch Name | Notes |
 |:---:|:---|:---|
 | ⬜ | 4GBPatch | The Switch has 4GB of unified memory, and the game already uses all of it that it can |
@@ -62,7 +62,7 @@ I'll do my best to make Switch patches, and document the reasons why certain mod
 | ❌ | EnableScriptAurPostString | |
 | ⬜ | ExpandedKeyboardControl |  |
 | ❌ | ExpandedVanillaOptions | I'd like to be able to use this to give the Switch access to the PC options that are hidden |
-| ❌ | FairPazaakTurnOrder | |
+| ✅ | FairPazaakTurnOrder | |
 | ⬜ | FrameLimiter | The Switch currently caps the framerate at 30fps. I'm planning on developing a 60fps patch, but I don't know if the Switch can actually achieve stable 60fps |
 | ❌ | GrassMemorySafety | TODO: Confirm Switch logic matches PC for this patch |
 | ⬜ | GrassRenderFix | As far as I can tell, this bug doesn't exist on the Switch |
@@ -74,7 +74,7 @@ I'll do my best to make Switch patches, and document the reasons why certain mod
 | ❌ | K1SecurityDemolitionsXP | |
 | ❌ | K1SecuritySpikes | |
 | ❌ | K1ShaderFixes | |
-| ❌ | K1SkillPointsIntModFix | |
+| ✅ | K1SkillPointsIntModFix | Need to test this |
 | ❌ | K1StrayBugFixes | TODO: Compare Switch &amp; PC logic for each of these fixes |
 | ⬜ | K1WidescreenPatch | |
 | ❌ | LevelUpLimit | I have a patch but its broken |
@@ -82,12 +82,12 @@ I'll do my best to make Switch patches, and document the reasons why certain mod
 | ⬜ | ModOptions | |
 | ⬜ | MorePlaceablesIn2DA | |
 | ⬜ | Movie Patch | |
-| ❌ | MP3PlaybackFix | |
+| ⬜ | MP3PlaybackFix | See [Note](#Note) for details |
 | ⬜ | PartyRosterLimit32K1 | |
 | ⬜ | PlanetsLimit | |
 | ⬜ | Post-Combat Movement Fix | |
 | ❌ | Referenced Model Stealth Fix | TODO: Figure out what this patch does |
-| ❌ | SaberThrowSFX | Requires ```sbr_throw.wav``` in override |
+| ✅ | SaberThrowSFX | Requires ```sbr_throw.wav``` in override |
 | ❌ | SaveGameMemoryLeak | TODO: Confirm Switch logic matches PC for this patch |
 | ⬜ | ScriptExtender | |
 | ❌ | SemiTransparentLetterbox | |
@@ -99,7 +99,7 @@ I'll do my best to make Switch patches, and document the reasons why certain mod
 | ❌ | StoreNoConfirmThreshold | |
 | ⬜ | TextureBucketSafety | |
 
-### Kotor 2 - 12/20
+### Kotor 2 - 12/19
 | Status | Patch Name | Notes |
 |:---:|:---|:---|
 | ⬜ | 4GBPatch | The Switch has 4GB of unified memory, and the game already uses all of it that it can |
@@ -108,6 +108,7 @@ I'll do my best to make Switch patches, and document the reasons why certain mod
 | ⬜ | AntiCrashProphylactics | See [Note](#Note) for details |
 | ❌ | AuroraAnimationBank | |
 | ⬜ | BorderlessFullscreen | |
+| ✅ | DialogInputDelayFix| Switch-specific patch. Removes the input delay during conversations |
 | ⬜ | DeSteamify | |
 | ⬜ | EnableCheats | |
 | ⬜ | ExpandedKeyboardControl | |
@@ -132,7 +133,7 @@ I'll do my best to make Switch patches, and document the reasons why certain mod
 | ⬜ | K2MP3PlaybackFix | |
 | ✅ | Max Lights | TODO: Look into precompiled shader fixes along with this exefs patch |
 | ⬜ | Movie Patch | |
-| ❌ | MP3PlaybackFix | |
+| ⬜ | MP3PlaybackFix | See [Note](#Note) for details |
 | ⬜ | PartyRosterLimit32K2 | |
 | ⬜ | Post-Combat Movement Fix | |
 | ❌ | Referenced Model Stealth Fix | TODO: Confirm Switch logic matches PC for this patch |

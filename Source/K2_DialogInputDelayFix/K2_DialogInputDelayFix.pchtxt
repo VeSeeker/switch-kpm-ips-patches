@@ -1,0 +1,49 @@
+@nsobid-4F74555E341A5F33081F86952D1CF229FB567BD6000000000000000000000000
+
+@flag offset_shift 0x100
+
+@enabled
+
+// Dialogue Input Delay Fix
+
+// Target game: Kotor 2 (Switch 1.0.4)
+
+// Mirrors the KOTOR 2 PC and KOTOR 1 Switch input cooldowns so early confirm
+// presses during dialogue are not discarded, and removes the Switch-only
+// dialog-close cooldown on the confirm event.
+
+// ---------------------------------------------------------------------------
+
+// CGuiInGame::CloseDialog (0x7100207C60)
+
+// Original:
+//  00208064 8F 1F 06 94    bl 0x710038FEA0   ; CoolDownEvent(0x27, 1000)
+
+// Replacement:
+00208064 1f2003d5       //  nop
+
+// ---------------------------------------------------------------------------
+
+// CGuiInGame::ShowSubItemCreateMenu (0x710020ABCC)
+
+// Original:
+//  0020AC60 E1 04 80 52    mov w1,#0x27
+//  0020AC74 A1 05 80 52    mov w1,#0x2d
+
+// Replacement:
+0020ac60 61088052       //  mov w1,#0x43
+0020ac74 a1168052       //  mov w1,#0xb5
+
+// ---------------------------------------------------------------------------
+
+// CGuiInGame::HideSubItemCreateMenu (0x710020AC84)
+
+// Original:
+//  0020AD20 E1 04 80 52    mov w1,#0x27
+//  0020AD34 A1 05 80 52    mov w1,#0x2d
+
+// Replacement:
+0020ad20 61088052       //  mov w1,#0x43
+0020ad34 a1168052       //  mov w1,#0xb5
+
+// ---------------------------------------------------------------------------

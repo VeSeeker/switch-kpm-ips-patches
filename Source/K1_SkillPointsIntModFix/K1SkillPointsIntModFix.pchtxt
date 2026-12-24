@@ -1,0 +1,43 @@
+@nsobid-814D285CFA9F4AADC0E8BC151AE3B5EE25F60E5A000000000000000000000000
+
+@flag offset_shift 0x100
+
+@enabled
+
+// Original x86 patch author: Vriff
+
+// K1 Skill Points INT Modifier Fix
+
+// Target game: KOTOR 1 (Switch 1.0.4)
+
+// Fixes CSWCLevelUpStats::AddSkillPointsPerLevel so later-level skill
+// points use the full INT modifier contribution instead of halving it
+// together with the class base skill points.
+//
+// Stock later-level formula:
+//   award = max((storedSkillPointBase + INTMod) / 2, 1)
+// Fixed later-level formula:
+//   award = max((storedSkillPointBase / 2) + INTMod, 1)
+//
+// The first-level path already uses the fixed formula and is untouched.
+// The Switch compiler merged the two PC hook sites into one optimized
+// computation in FUN_710022ff64.
+
+// ---------------------------------------------------------------------------
+
+// CSWCLevelUpStats::AddSkillPointsPerLevel (0x710022ff64)
+// Later-level path (PC hooks 0x00648AE2 and 0x00648AFE)
+
+// Original:
+//  0023005c 08 81 29 0B    add w8,w8,w9,sxtb
+//  00230060 09 3D 01 53    ubfx w9,w8,#0x1,#0xf
+//  00230064 1F 0D 00 71    cmp w8,#0x3
+//  00230068 28 C5 9F 1A    csinc w8,w9,wzr,gt
+
+// Replacement:
+0023005c 087d0153       //  lsr w8,w8,#1
+00230060 0881290b       //  add w8,w8,w9,sxtb
+00230064 1f050071       //  cmp w8,#1
+00230068 08c59f1a       //  csinc w8,w8,wzr,gt
+
+// ---------------------------------------------------------------------------

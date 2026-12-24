@@ -31,13 +31,14 @@
 //  002e2050 40 7d 08 94    bl 0x7100501550 (SetText)
 
 // Replacement:
-002e2050 942b0b14       //  b 0x71005acea0
+002e2050 382b0b14       //  b 0x71005acd30
 
 // ---------------------------------------------------------------------------
 
-// Code cave at 0x71005acea0. This is the first free byte after
-// K1_AntiCrashProphylactics, whose last cave byte is at 0x71005ace9f.
-// The text/rodata gap runs through 0x71005acfff.
+// Code cave at 0x71005acd30, the first byte of the zero-filled
+// text/rodata gap. The gap runs from the text end at 0x71005acd30 to
+// .rodata at 0x71005ad000. This cave occupies 0x71005acd30-0x71005acda2
+// (0x73 bytes), with the "%s (empty)" literal at 0x71005acd98.
 
 // Checks the server object x22:
 //   [x22]       == 0x71007f2b30 (CSWSPlaceable vtable)
@@ -51,34 +52,34 @@
 // CExoString::Format(name, "%s (empty)", name->c_string), calls the
 // original SetText with the saved x0/x1, and resumes at 0x71002e2054.
 
-005acea0 ff8300d1       //  sub sp, sp, #0x20
-005acea4 e00700a9       //  stp x0, x1, [sp]
-005acea8 960200b4       //  cbz x22, 0x71005acef8
-005aceac c80240f9       //  ldr x8, [x22]
-005aceb0 291200d0       //  adrp x9, 0x71007f2000
-005aceb4 29c12c91       //  add x9, x9, #0xb30 (0x71007f2b30)
-005aceb8 1f0109eb       //  cmp x8, x9
-005acebc e1010054       //  b.ne 0x71005acef8
-005acec0 c89244b9       //  ldr w8, [x22, #0x490]
-005acec4 a8010034       //  cbz w8, 0x71005acef8
-005acec8 c97e42f9       //  ldr x9, [x22, #0x4f8]
-005acecc 690000b4       //  cbz x9, 0x71005aced8
-005aced0 281940b9       //  ldr w8, [x9, #0x18]
-005aced4 28010035       //  cbnz w8, 0x71005acef8
-005aced8 e00740f9       //  ldr x0, [sp, #0x8]
-005acedc 020040f9       //  ldr x2, [x0]
-005acee0 c20000b4       //  cbz x2, 0x71005acef8
-005acee4 48004039       //  ldrb w8, [x2]
-005acee8 88000034       //  cbz w8, 0x71005acef8
-005aceec 01000090       //  adrp x1, 0x71005ac000
-005acef0 21203c91       //  add x1, x1, #0xf08 (0x71005acf08)
-005acef4 5a79f697       //  bl 0x710034b45c (CExoString::Format)
-005acef8 e00740a9       //  ldp x0, x1, [sp]
-005acefc ff830091       //  add sp, sp, #0x20
-005acf00 9451fd97       //  bl 0x7100501550 (SetText)
-005acf04 54d4f417       //  b 0x71002e2054
-005acf08 25732028       //  "%s ("
-005acf0c 656d7074       //  "empt"
-005acf10 792900         //  "y)\0"
+005acd30 ff8300d1       //  sub sp, sp, #0x20
+005acd34 e00700a9       //  stp x0, x1, [sp]
+005acd38 960200b4       //  cbz x22, 0x71005acd88
+005acd3c c80240f9       //  ldr x8, [x22]
+005acd40 291200d0       //  adrp x9, 0x71007f2000
+005acd44 29c12c91       //  add x9, x9, #0xb30 (0x71007f2b30)
+005acd48 1f0109eb       //  cmp x8, x9
+005acd4c e1010054       //  b.ne 0x71005acd88
+005acd50 c89244b9       //  ldr w8, [x22, #0x490]
+005acd54 a8010034       //  cbz w8, 0x71005acd88
+005acd58 c97e42f9       //  ldr x9, [x22, #0x4f8]
+005acd5c 690000b4       //  cbz x9, 0x71005acd68
+005acd60 281940b9       //  ldr w8, [x9, #0x18]
+005acd64 28010035       //  cbnz w8, 0x71005acd88
+005acd68 e00740f9       //  ldr x0, [sp, #0x8]
+005acd6c 020040f9       //  ldr x2, [x0]
+005acd70 c20000b4       //  cbz x2, 0x71005acd88
+005acd74 48004039       //  ldrb w8, [x2]
+005acd78 88000034       //  cbz w8, 0x71005acd88
+005acd7c 01000090       //  adrp x1, 0x71005ac000
+005acd80 21603691       //  add x1, x1, #0xd98 (0x71005acd98)
+005acd84 b679f697       //  bl 0x710034b45c (CExoString::Format)
+005acd88 e00740a9       //  ldp x0, x1, [sp]
+005acd8c ff830091       //  add sp, sp, #0x20
+005acd90 f051fd97       //  bl 0x7100501550 (SetText)
+005acd94 b0d4f417       //  b 0x71002e2054
+005acd98 25732028       //  "%s ("
+005acd9c 656d7074       //  "empt"
+005acda0 792900         //  "y)\0"
 
 // ---------------------------------------------------------------------------
