@@ -47,7 +47,7 @@ I'll do my best to make Switch patches, and document the reasons why certain mod
 | ❌ | Planning to port |
 | ⬜ | Not planning to port |
 
-### Kotor 1 - 5/25
+### Kotor 1 - 8/25
 | Status | Patch Name | Notes |
 |:---:|:---|:---|
 | ⬜ | 4GBPatch | The Switch has 4GB of unified memory, and the game already uses all of it that it can |
@@ -99,7 +99,7 @@ I'll do my best to make Switch patches, and document the reasons why certain mod
 | ❌ | StoreNoConfirmThreshold | |
 | ⬜ | TextureBucketSafety | |
 
-### Kotor 2 - 12/19
+### Kotor 2 - 13/20
 | Status | Patch Name | Notes |
 |:---:|:---|:---|
 | ⬜ | 4GBPatch | The Switch has 4GB of unified memory, and the game already uses all of it that it can |
