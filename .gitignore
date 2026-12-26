@@ -10,4 +10,10 @@ Base_Patches/
 # Shader things
 ShaderWork/
 
+# HoloPatcher
+backup/
+logs/
+uninstall/
+installlog.txt
+
 .directory/

@@ -113,7 +113,7 @@ I'll do my best to make Switch patches, and document the reasons why certain mod
 | ⬜ | DeSteamify | |
 | ⬜ | EnableCheats | |
 | ⬜ | ExpandedKeyboardControl | |
-| ✅ | FullPartySelect | TODO: Create Switch version of partyselect_p.gui with correct controller controls |
+| ✅ | FullPartySelect | Install K2_FullPartySelect using HoloPatcher TODO: Create Switch version of partyselect_p.gui with correct controller controls |
 | ✅ | GoodAlignmentHeads | |
 | ⬜ | K2AntiSkipPatch | |
 | ✅ | K2AspyrColorCorrection | |
