@@ -9,3 +9,5 @@ Base_Patches/
 
 # Shader things
 ShaderWork/
+
+.directory/

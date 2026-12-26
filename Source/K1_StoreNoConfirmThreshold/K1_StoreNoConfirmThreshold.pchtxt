@@ -1,0 +1,35 @@
+@nsobid-814D285CFA9F4AADC0E8BC151AE3B5EE25F60E5A000000000000000000000000
+
+@flag offset_shift 0x100
+
+@enabled
+
+// Original x86 patch author: Vriff
+
+// StoreNoConfirmThreshold
+
+// Target game: Kotor 1 (Switch 1.0.4)
+
+// Removes store confirmation popups for expensive item buying and selling
+
+// ---------------------------------------------------------------------------
+
+// CSWGuiStore::OnControlInvAButton (0x71003179BC)
+
+// Original:
+//  00317AD0 49 09 00 54    b.ls 0x7100317BF8
+
+// Replacement:
+00317ad0 4a000014       //  b 0x7100317BF8
+
+// ---------------------------------------------------------------------------
+
+// CSWGuiStore::OnControlStoreAButton (0x7100317C60)
+
+// Original:
+//  00317DC0 49 09 00 54    b.ls 0x7100317EE8
+
+// Replacement:
+00317dc0 4a000014       //  b 0x7100317EE8
+
+// ---------------------------------------------------------------------------

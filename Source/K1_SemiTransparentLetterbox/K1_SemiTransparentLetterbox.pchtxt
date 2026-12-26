@@ -1,0 +1,46 @@
+@nsobid-814D285CFA9F4AADC0E8BC151AE3B5EE25F60E5A000000000000000000000000
+
+@flag offset_shift 0x100
+
+@enabled
+
+// Original x86 patch author: Lane (K1)
+
+// K1 Semi-Transparent Letterbox
+
+// Target game: KOTOR 1 (Switch 1.0.4)
+
+// Changes the dialogue letterbox alpha from 1.0 (opaque) to 0.5
+// (semi-transparent)
+
+// ---------------------------------------------------------------------------
+
+// CSWGuiDialogLetterbox::CSWGuiDialogLetterbox (0x7100297b58)
+
+// Original:
+//  00297bb8  08 F0 A7 52   mov w8,#0x3f800000
+
+// Replacement:
+00297bb8 08e0a752       //  mov w8,#0x3f000000
+
+// ---------------------------------------------------------------------------
+
+// CSWGuiDialogLetterbox::ResetFade (0x7100297be8)
+
+// Original:
+//  00297bec  00 10 2E 1E   fmov s0,#1.0
+
+// Replacement:
+00297bec 00102c1e       //  fmov s0,#0.5
+
+// ---------------------------------------------------------------------------
+
+// CSWGuiDialogLetterbox::SetFade (0x7100297e00)
+
+// Original:
+//  00297e00  02 10 2E 1E   fmov s2,#1.0
+
+// Replacement:
+00297e00 02102c1e       //  fmov s2,#0.5
+
+// ---------------------------------------------------------------------------

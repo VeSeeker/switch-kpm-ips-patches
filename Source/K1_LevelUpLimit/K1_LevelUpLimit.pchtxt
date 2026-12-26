@@ -420,8 +420,11 @@
 
 // ---------------------------------------------------------------------------
 // CSWClass::LoadArmorClassTable
-// armor_bonus is already a heap pointer; grow it from 21 to 51 rows and run
-// the row loop 50 times (rows 1..50).
+// armor_bonus is already a heap pointer; grow it from 21 to 51 rows and fill
+// all 51 entries (indices 0..50). Use w21 as the loop index so the caller's
+// x23 (LoadClassInfo's persistent this pointer) is not clobbered. Restore
+// x0 = x19 before branching to 0x25f92c, because the original code sets x0 for
+// the C2DA cleanup virtual call at 0x25f934, which the old loop exit skipped.
 // ---------------------------------------------------------------------------
 
 // 0x710025F5D4  LoadArmorClassTable: alloc 51 rows
@@ -431,7 +434,7 @@
 //  0025f5d4 60 06 80 52
 0025f5d4 60068052
 
-// 0x710025F5E0  LoadArmorClassTable: 50-row loop
+// 0x710025F5E0  LoadArmorClassTable: fill 51 entries (0..50) using w21
 // Original:
 //  0025f5e0 a3 93 00 d1
 //  0025f5e4 e0 03 13 aa
@@ -448,23 +451,25 @@
 //  0025f610 e2 03 14 aa
 //  0025f614 28 01 00 39
 //  0025f618 ef 2a 04 94
+//  0025f61c a8 c3 5d 38
 // Replacement:
-//  0025f5e0 f7 03 1f 2a
+//  0025f5e0 f5 03 1f 2a
 //  0025f5e4 a3 93 00 d1
 //  0025f5e8 e0 03 13 aa
-//  0025f5ec e1 03 17 2a
+//  0025f5ec e1 03 15 2a
 //  0025f5f0 e2 03 14 aa
 //  0025f5f4 f8 2a 04 94
 //  0025f5f8 a8 c3 5d 38
 //  0025f5fc 1f 00 00 71
 //  0025f600 c9 02 40 f9
 //  0025f604 e8 03 88 1a
-//  0025f608 28 69 37 38
-//  0025f60c f7 06 00 11
-//  0025f610 ff ca 00 71
+//  0025f608 28 69 35 38
+//  0025f60c b5 06 00 11
+//  0025f610 bf ce 00 71
 //  0025f614 83 fe ff 54
-//  0025f618 c5 00 00 14
-0025f5e0 f7031f2aa39300d1e00313aae103172ae20314aaf82a0494a8c35d381f000071c90240f9e803881a28693738f7060011ffca007183feff54c5000014
+//  0025f618 e0 03 13 aa
+//  0025f61c c4 00 00 14
+0025f5e0 f5031f2aa39300d1e00313aae103152ae20314aaf82a0494a8c35d381f000071c90240f9e803881a28693538b5060011bfce007183feff54e00313aac4000014
 
 // ---------------------------------------------------------------------------
 // CSWRules constructor: required_exp_per_level (EXPTABLE)
